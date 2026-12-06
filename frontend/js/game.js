@@ -191,7 +191,7 @@ let sx = 0, sy = 0, tocando = false;
 const UMBRAL = 12;                                   // px; más bajo = más sensible
 
 document.addEventListener('touchstart', (e) => {
-    if (e.target.closest('input, button')) return;   // no interferir con botones ni el nombre
+    if (e.target.closest('input, button, .stick')) return;   // no interferir con botones ni el nombre
     sx = e.touches[0].clientX;
     sy = e.touches[0].clientY;
     tocando = true;
@@ -212,6 +212,47 @@ document.addEventListener('touchmove', (e) => {
 }, { passive: false });
 
 document.addEventListener('touchend', () => { tocando = false; });
+
+// ---------- bola direccional ----------
+const stick = document.getElementById('stick');
+const knob = document.getElementById('knob');
+const RADIO = 56;        // hasta dónde puede moverse la bola (px)
+const MIN = 14;          // desde esta distancia ya cuenta como dirección
+let cx = 0, cy = 0, arrastrando = false;
+
+function moverBola(e) {
+    let dx = e.clientX - cx;
+    let dy = e.clientY - cy;
+    const d = Math.hypot(dx, dy);
+    if (d > RADIO) {                       // la bola no sale del límite
+        dx = dx / d * RADIO;
+        dy = dy / d * RADIO;
+    }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    if (d < MIN) return;                   // todavía muy cerca del centro
+    if (Math.abs(dx) > Math.abs(dy)) girar(dx > 0 ? 'r' : 'l');
+    else girar(dy > 0 ? 'd' : 'u');
+}
+
+function soltarBola() {
+    arrastrando = false;
+    knob.style.transition = 'transform .12s';
+    knob.style.transform = 'translate(0, 0)';   // vuelve al centro
+}
+
+stick.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    arrastrando = true;
+    knob.style.transition = 'none';
+    const r = stick.getBoundingClientRect();
+    cx = r.left + r.width / 2;
+    cy = r.top + r.height / 2;
+    stick.setPointerCapture(e.pointerId);  // sigue el dedo aunque salga de la bola
+    moverBola(e);
+});
+stick.addEventListener('pointermove', (e) => { if (arrastrando) moverBola(e); });
+stick.addEventListener('pointerup', soltarBola);
+stick.addEventListener('pointercancel', soltarBola);
 
 // pantalla inicial
 snake = [[10, 10], [9, 10], [8, 10]];

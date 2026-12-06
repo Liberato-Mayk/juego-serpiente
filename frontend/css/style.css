@@ -115,3 +115,18 @@ body{
     -webkit-tap-highlight-color:transparent;
 }
 input{user-select:text; -webkit-user-select:text}
+
+.stick{
+    grid-column:2; grid-row:2;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:50%;
+    background:color-mix(in srgb, var(--snake) 18%, transparent);
+    touch-action:none;          /* para que el dedo no desplace la página */
+}
+.knob{
+    width:48px; height:48px;
+    border-radius:50%;
+    background:var(--snake);
+    border:3px solid var(--head);
+    pointer-events:none;        /* el que recibe el toque es .stick */
+}
