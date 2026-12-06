@@ -21,7 +21,6 @@ let pts = 0, best = 0, timer = null, running = false;
 
 // record y nombre guardados en el navegador
 try {
-    best = parseInt(localStorage.getItem('serpiente-best')) || 0;
     nameEl.value = localStorage.getItem('serpiente-name') || '';
 } catch (e) {}
 bestEl.textContent = best;
@@ -94,9 +93,8 @@ function terminar() {
     running = false;
     clearInterval(timer);
     if (pts > best) {
-        best = pts;
+        best = pts;               // se muestra al instante; luego cargarTop() lo confirma
         bestEl.textContent = best;
-        try { localStorage.setItem('serpiente-best', String(best)); } catch (e) {}
     }
     ovT.textContent = 'Fin del juego';
     ovP.textContent = 'Conseguiste ' + pts + (pts === 1 ? ' punto.' : ' puntos.');
@@ -132,6 +130,8 @@ function dibujar() {
 
 // ---------- ranking ----------
 function mostrarTop(lista) {
+    best = lista.length ? lista[0].points : 0;    // récord = mejor puntaje de la base
+    bestEl.textContent = best;
     topEl.textContent = '';
     if (!lista.length) {
         const li = document.createElement('li');
