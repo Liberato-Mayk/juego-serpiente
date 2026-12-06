@@ -43,7 +43,14 @@
             </ol>
         </section>
     </main>
-
+    <script>
+        window.onerror = function (msg, src, line) {
+            var d = document.createElement('div');
+            d.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#b00;color:#fff;padding:8px;font-size:12px;z-index:99';
+            d.textContent = msg + ' (' + (src || '').split('/').pop() + ':' + line + ')';
+            document.body.appendChild(d);
+        };
+    </script>
     <script src="js/game.js"></script>
     <script src="js/top.js"></script>
 </body>
