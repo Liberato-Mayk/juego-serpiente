@@ -9,7 +9,7 @@ router = APIRouter(prefix="/scores", tags=["scores"])
 
 @router.get("", response_model=list[ScoreOut])
 def top_scores(db: Session = Depends(get_db)):
-    return db.query(Score).order_by(Score.points.desc(), Score.created_at).limit(10).all()
+    return db.query(Score).order_by(Score.points.desc(), Score.created_at).limit(20).all()
 
 @router.post("", response_model=ScoreOut, status_code=201)
 def guardar_score(data: ScoreIn, db : Session = Depends(get_db)):

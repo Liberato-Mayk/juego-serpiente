@@ -56,7 +56,7 @@ function empezar() {
     ov.hidden = true;
     running = true;
     clearInterval(timer);
-    timer = setInterval(paso, 120);
+    timer = setInterval(paso, 150);
     dibujar();
 }
 
@@ -66,7 +66,7 @@ function girar(k) {
     const ultima = queue.length ? queue[queue.length - 1] : dir;
     if (d[0] === -ultima[0] && d[1] === -ultima[1]) return;   // no giros de 180°
     if (d[0] === ultima[0] && d[1] === ultima[1]) return;
-    if (queue.length < 2) queue.push(d);
+    if (queue.length < 3) queue.push(d);
 }
 
 function paso() {
@@ -83,7 +83,7 @@ function paso() {
         ptsEl.textContent = pts;
         food = nuevaBolita();
         clearInterval(timer);
-        timer = setInterval(paso, Math.max(60, 120 - pts * 2));   // acelera
+        timer = setInterval(paso, Math.max(70, 150 - pts * 2));   // acelera
     } else {
         snake.pop();                                 // no comió: se quita la cola
     }
@@ -186,20 +186,32 @@ document.querySelectorAll('.pad button').forEach(b => {
 
 goBtn.addEventListener('click', empezar);
 
-// deslizar el dedo sobre el tablero
-let sx = 0, sy = 0;
-cv.addEventListener('touchstart', (e) => {
+// deslizar el dedo: gira apenas mueves un poco, en cualquier parte de la pantalla
+let sx = 0, sy = 0, tocando = false;
+const UMBRAL = 12;                                   // px; más bajo = más sensible
+
+document.addEventListener('touchstart', (e) => {
+    if (e.target.closest('input, button')) return;   // no interferir con botones ni el nombre
     sx = e.touches[0].clientX;
     sy = e.touches[0].clientY;
+    tocando = true;
 }, { passive: true });
-cv.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
-cv.addEventListener('touchend', (e) => {
-    const dx = e.changedTouches[0].clientX - sx;
-    const dy = e.changedTouches[0].clientY - sy;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+
+document.addEventListener('touchmove', (e) => {
+    if (!tocando) return;
+    if (running) e.preventDefault();                 // evita que la página se desplace
+    const x = e.touches[0].clientX;
+    const y = e.touches[0].clientY;
+    const dx = x - sx;
+    const dy = y - sy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < UMBRAL) return;
     if (Math.abs(dx) > Math.abs(dy)) girar(dx > 0 ? 'r' : 'l');
     else girar(dy > 0 ? 'd' : 'u');
-});
+    sx = x;                                          // reinicia: permite varios giros seguidos
+    sy = y;
+}, { passive: false });
+
+document.addEventListener('touchend', () => { tocando = false; });
 
 // pantalla inicial
 snake = [[10, 10], [9, 10], [8, 10]];
