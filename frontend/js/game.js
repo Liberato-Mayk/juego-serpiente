@@ -168,13 +168,13 @@ nameEl.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if (document.activeElement === nameEl) return;         // escribiendo el nombre
+    if (document.activeElement === nameEl) return;         // escribiendo el nombre
     const k = TECLAS[e.key] || TECLAS[e.key.toLowerCase()];
     if (k) {
         e.preventDefault();
         girar(k);
     } else if ((e.key === 'Enter' || e.key === ' ') && !running
-                && document.activeElement !== goBtn && document.activeElement !== saveBtn) {
+                && document.activeElement !== goBtn) {
         e.preventDefault();
         empezar();
     }
