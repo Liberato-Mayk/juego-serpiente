@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serpiente Game</title>
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+    <main>
+        <header>
+            <h1>Serpiente</h1>
+            <div class = "score">
+                Puntos <b id ="pts">0</b> . Récord <b id="best">0</b>
+            </div>
+        </header>
+
+        <div class = "wrap">
+            <canvas id="c" width="420" height="420"></canvas>
+            <div class="overlay" id="ov">
+                <h2 id="ovT">¡Listo para jugar!</h2>
+                <p id="ovP">Flechas, WASD, deslizar el dedo o los botones.</p>
+                <div id="savebox" hidden>
+                    <input id="name" maxlength="20" placeholder="Tu nombre" autocomplete="off">
+                    <button id="save">Guardar puntaje</button>
+                </div>
+                <button id="start">Jugar</button>
+            </div>
+        </div>
+
+        <div class="pad">
+            <button class="up" data-d="u">↑</button>
+            <button class="left" data-d="l">←</button>
+            <button class="down" data-d="d">↓</button>
+            <button class="right" data-d="r">→</button>
+        </div>
+
+        <section class="top"> 
+            <h2>Mejores puntuaciones</h2>
+            <ol id="top">
+                <li class="vacio">Cargando...</li>
+            </ol>
+        </section>
+    </main>
+
+    <script src="js/game.js"></script>
+    <script src="js/top.js"></script>
+</body>
+</html>
