@@ -8,14 +8,14 @@ const bestEl = document.getElementById('best');
 const ov = document.getElementById('ov');
 const ovT = document.getElementById('ovT');
 const ovP = document.getElementById('ovP');
-const saveBox = document.getElementById('saveBox');
 const nameEl = document.getElementById('name');
-const saveBtn = document.getElementById('save');
 const goBtn = document.getElementById('go');
 const topEl = document.getElementById('top');
 
+
 const DIRS = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
 
+let jugador = '';
 let snake, dir, queue, food;
 let pts = 0, best = 0, timer = null, running = false;
 
@@ -37,6 +37,16 @@ function nuevaBolita() {
 }
 
 function empezar() {
+    const nombre = nameEl.value.trim();
+    if (!nombre) {
+        ovP.textContent = 'Escribe tu nombre para jugar.';
+        nameEl.focus();
+        return;
+    }
+    jugador = nombre;
+    nameEl.hidden = true;            // se pide solo una vez
+    try { localStorage.setItem('serpiente-name', nombre); } catch (e) {}
+
   snake = [[10, 10], [9, 10], [8, 10]];         // [0] es la cabeza
     dir = DIRS.r;
     queue = [];
@@ -91,10 +101,13 @@ function terminar() {
     ovT.textContent = 'Fin del juego';
     ovP.textContent = 'Conseguiste ' + pts + (pts === 1 ? ' punto.' : ' puntos.');
     goBtn.textContent = 'Jugar otra vez';
-    saveBox.hidden = pts === 0;
-    saveBtn.disabled = false;
-    saveBtn.textContent = 'Guardar puntaje';
     ov.hidden = false;
+
+    if (pts > 0) {
+        API.save(jugador, pts)
+        .then(cargarTop)
+        .catch(() => { ovP.textContent += ' (no se pudo guardar)'; });
+    }
 }
 
 function dibujar() {
@@ -147,20 +160,12 @@ function cargarTop() {
     });
 }
 
-saveBtn.addEventListener('click', () => {
-    const nombre = nameEl.value.trim();
-    if (!nombre) { nameEl.focus(); return; }
-    try { localStorage.setItem('serpiente-name', nombre); } catch (e) {}
-    saveBtn.disabled = true;
-    saveBtn.textContent = 'Guardando…';
-    API.save(nombre, pts)
-        .then(() => { saveBtn.textContent = '¡Guardado!'; cargarTop(); })
-        .catch(() => { saveBtn.disabled = false; saveBtn.textContent = 'Error, reintentar'; });
-});
-
 // ---------- controles ----------
 const TECLAS = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r',
         w: 'u', s: 'd', a: 'l', d: 'r' };
+nameEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') empezar();
+});
 
 document.addEventListener('keydown', (e) => {
   if (document.activeElement === nameEl) return;         // escribiendo el nombre

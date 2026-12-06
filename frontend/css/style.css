@@ -80,13 +80,13 @@ button:disabled{opacity:.5}
 
 .pad{display:grid; 
     grid-template-columns:repeat(3,64px); 
-    grid-template-rows:repeat(2,56px); 
+    grid-template-rows:repeat(3,56px); 
     gap:8px}
 
 .pad button{padding:0; font-size:1.4rem}
 .up{grid-column:2; grid-row:1}
 .left{grid-column:1; grid-row:2}
-.down{grid-column:2; grid-row:2}
+.down{grid-column:2; grid-row:3}
 .right{grid-column:3; grid-row:2}
 @media (hover:hover) and (pointer:fine){ .pad{display:none} }
 
